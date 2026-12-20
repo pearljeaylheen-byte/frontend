@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
+// Backend address. Empty means same server (http://127.0.0.1:8000).
+// On Vercel, set VITE_API_URL to http://127.0.0.1:8000
+const API = import.meta.env.VITE_API_URL || ''
+
 async function getJSON(url) {
   const r = await fetch(url)
   if (!r.ok) throw new Error(`server error ${r.status}`)
@@ -27,7 +31,7 @@ export default function App() {
   // Song list (works offline against the local server)
   useEffect(() => {
     const t = setTimeout(() => {
-      getJSON(`/api/songs?q=${encodeURIComponent(query)}`)
+      getJSON(`${API}/api/songs?q=${encodeURIComponent(query)}`)
         .then(d => { setSongs(d.songs); setTotal(d.total); setError('') })
         .catch(e => setError(`Can't reach the karaoke server (${e.message}). Start start.bat first.`))
     }, 150)
@@ -39,7 +43,7 @@ export default function App() {
     if (!current) return
     setActiveLine(-1)
     lineRefs.current = []
-    getJSON(`/api/songs/${current.id}/lyrics`)
+    getJSON(`${API}/api/songs/${current.id}/lyrics`)
       .then(setLyrics)
       .catch(() => setLyrics({ synced: false, lines: [] }))
   }, [current])
@@ -97,7 +101,7 @@ export default function App() {
       const url = urls[i]
       setProgress(`${i + 1} of ${urls.length}`)
       try {
-        const r = await fetch('/api/download', {
+        const r = await fetch(`${API}/api/download`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ url }),
@@ -197,7 +201,7 @@ export default function App() {
               ref={videoRef}
               key={current.id}
               className="player"
-              src={`/api/songs/${current.id}/video`}
+              src={`${API}/api/songs/${current.id}/video`}
               controls
               autoPlay
               onTimeUpdate={onTimeUpdate}
